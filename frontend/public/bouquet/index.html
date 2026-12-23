@@ -340,6 +340,13 @@
       color: var(--rose);
       margin: 0 70px 14px 0;
     }
+    /* no "to" line: keep the first lines of the message clear of the corner flower */
+    .letter .to:empty + .body::before {
+      content: '';
+      float: right;
+      width: 56px;
+      height: 34px;
+    }
     .letter .body p {
       font-size: 1.4rem;
       line-height: 1.45;
