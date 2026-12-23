@@ -426,7 +426,7 @@
 
   <main class="scene">
     <div class="bouquet">
-      <svg viewBox="0 0 300 400" role="img" aria-label="A hand-drawn bouquet of flowers">
+      <svg viewBox="0 0 300 400" role="img" aria-label="A hand-drawn bouquet of peach roses, peonies and daisies">
         <g class="boil" filter="url(#wob0)" stroke="#5a3d35" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
 
           <!-- little doodles around -->
@@ -595,8 +595,8 @@
       return d + ' Z';
     }
 
-    function drawDaisy(g, r) {
-      var n = 9;
+    function drawDaisy(g, r, face) {
+      var n = face ? 9 : 11;
       for (var k = 0; k < n; k++) {
         var a = k * 360 / n + rand(-6, 6);
         var pg = svgEl('g', { transform: 'rotate(' + f1(a) + ')' }, g);
@@ -607,7 +607,11 @@
           fill: '#fffbf2'
         }, pg);
       }
-      svgEl('circle', { r: f1(r * .44), fill: '#ffd966' }, g);
+      svgEl('circle', { r: f1(r * (face ? .44 : .36)), fill: '#ffd966' }, g);
+      if (!face) {
+        for (var q = 0; q < 4; q++) svgEl('circle', { cx: f1(rand(-r * .16, r * .16)), cy: f1(rand(-r * .16, r * .16)), r: 1.4, fill: '#5a3d35', stroke: 'none', opacity: .5 }, g);
+        return;
+      }
       // sleepy little face
       var eyes = svgEl('g', { 'class': 'blink', stroke: 'none', fill: '#5a3d35' }, g);
       svgEl('ellipse', { cx: f1(-r * .17), cy: f1(-r * .04), rx: 2.6, ry: 3.4 }, eyes);
@@ -617,14 +621,6 @@
       svgEl('ellipse', { cx: f1(r * .3), cy: f1(r * .12), rx: 4.5, ry: 2.8, fill: '#ff8fa3', stroke: 'none', opacity: .75 }, g);
     }
 
-    function drawTulip(g, r, fill, shade) {
-      var s = r / 26;
-      var cup = 'M-20 -20 C-27 4 -15 27 0 27 C15 27 27 4 20 -20 C16 -14 13 -10 10 -8 C8 -16 4 -22 0 -27 C-4 -22 -8 -16 -10 -8 C-13 -10 -16 -14 -20 -20 Z';
-      var t = svgEl('g', { transform: 'scale(' + f1(s) + ')' }, g);
-      svgEl('path', { d: cup, fill: fill }, t);
-      svgEl('path', { d: 'M-10 -8 C-9 6 -5 15 0 20 C5 15 9 6 10 -8', fill: shade, 'stroke-width': 2.4 }, t);
-      svgEl('path', { d: 'M-14 -4 C-15 4 -13 10 -10 14', fill: 'none', stroke: '#fff', 'stroke-width': 2.6, opacity: .7 }, t);
-    }
 
     function drawBlossom(g, r, fill, center) {
       svgEl('path', { d: blossomPath(5, r, r * .32), fill: fill }, g);
@@ -635,12 +631,31 @@
       }
     }
 
-    function drawPom(g, r) {
-      svgEl('circle', { r: r, fill: '#ffd966' }, g);
-      for (var k = 0; k < 5; k++) {
-        svgEl('circle', { cx: f1(rand(-r * .5, r * .5)), cy: f1(rand(-r * .5, r * .5)), r: 1.3, fill: '#5a3d35', stroke: 'none', opacity: .55 }, g);
+    // peach rose: a soft lumpy bloom with a swirl in the middle
+    function drawRose(g, r, fill, inner) {
+      svgEl('path', { d: blossomPath(5, r * .82, r * .68), fill: fill }, g);
+      svgEl('path', { d: blossomPath(4, r * .56, r * .44), fill: inner }, g);
+      var pts = [];
+      for (var t = 0; t <= Math.PI * 3.4; t += .3) {
+        var rr = r * .05 + r * .4 * (t / (Math.PI * 3.4));
+        pts.push(f1(Math.cos(t) * rr) + ' ' + f1(Math.sin(t) * rr));
+      }
+      svgEl('path', { d: 'M' + pts.join(' L'), fill: 'none', 'stroke-width': 2.4 }, g);
+      svgEl('path', { d: 'M' + f1(-r * .78) + ' ' + f1(r * .05) + ' Q' + f1(-r * .62) + ' ' + f1(r * .62) + ' ' + f1(-r * .05) + ' ' + f1(r * .74) +
+        ' M' + f1(r * .78) + ' ' + f1(r * .05) + ' Q' + f1(r * .62) + ' ' + f1(r * .62) + ' ' + f1(r * .05) + ' ' + f1(r * .74), fill: 'none', 'stroke-width': 2.2, opacity: .7 }, g);
+    }
+
+    // peony: big ruffled layers
+    function drawPeony(g, r, outer, mid, core) {
+      svgEl('path', { d: blossomPath(9, r * .86, r * .72), fill: outer }, g);
+      svgEl('path', { d: blossomPath(7, r * .62, r * .48), fill: mid }, g);
+      svgEl('path', { d: blossomPath(5, r * .36, r * .26), fill: core }, g);
+      for (var k = 0; k < 3; k++) {
+        var a = (k * 120 + rand(-15, 15)) * Math.PI / 180;
+        svgEl('path', { d: 'M' + f1(Math.cos(a) * r * .1) + ' ' + f1(Math.sin(a) * r * .1) + ' q' + f1(Math.cos(a + .9) * r * .12) + ' ' + f1(Math.sin(a + .9) * r * .12) + ' ' + f1(Math.cos(a) * r * .2) + ' ' + f1(Math.sin(a) * r * .2), fill: 'none', 'stroke-width': 2, opacity: .7 }, g);
       }
     }
+
 
     /* ---------- the bouquet ---------- */
     var NECK = { x: 150, y: 300 };
@@ -648,31 +663,62 @@
     var leaves = document.getElementById('leaves');
     var flowers = document.getElementById('flowers');
 
-    // [kind, x, y, size, tilt, colour, shade]
+    // [kind, x, y, size, tilt, colours... ]  (the big daisy in the middle gets the face)
     var FLOWERS = [
-      ['pom',      126, 74, 11, 0],
-      ['pom',      178, 66, 10, 0],
-      ['tulip',     98, 124, 27, -14, '#ffb3c1', '#ff8fa3'],
-      ['tulip',    206, 116, 27, 12, '#ff9a82', '#ff7f68'],
-      ['blossom',   86, 196, 28, -8, '#cbb8ff', '#ffd966'],
-      ['blossom',  214, 194, 27, 10, '#ffd966', '#ff9a82'],
-      ['daisy',    150, 158, 42, 0]
+      ['daisy',    122, 80, 20, -10],
+      ['daisy',    186, 72, 18, 12],
+      ['peony',     92, 132, 36, -6, '#ffb3c1', '#ffc9d3', '#ff9fb2'],
+      ['rose',     210, 128, 31, 10, '#ffc49c', '#ffdcbf'],
+      ['peony',    218, 200, 27, 8, '#ffcfd8', '#ffe1e7', '#ffb3c1'],
+      ['rose',      84, 202, 26, -10, '#ffb48a', '#ffd3b3'],
+      ['daisy',    150, 160, 42, 0, true]
     ];
 
     // [x, y, angle, length]
     var LEAVES = [
-      [58, 168, -52, 52], [242, 162, 52, 52],
-      [120, 112, -18, 40], [182, 104, 22, 40],
       [70, 226, -34, 44], [230, 226, 34, 44]
+    ];
+
+    // flat-leaf (silver dollar) eucalyptus sprigs: [tip x, tip y, bend]
+    var EUCALYPTUS = [
+      [34, 168, -30], [266, 160, 30],
+      [44, 88, -24], [258, 80, 24],
+      [152, 26, 14]
     ];
 
     FLOWERS.forEach(function (f, i) {
       var x = f[1], y = f[2];
       var d = 'M' + (NECK.x + (x - NECK.x) * .05) + ' ' + NECK.y + ' Q' + f1((NECK.x + x) / 2 + (x - NECK.x) * .15) + ' ' + f1((NECK.y + y) / 2 + 8) + ' ' + x + ' ' + (y + f[3] * .4);
-      var o = svgEl('path', { 'class': 'stem', d: d, pathLength: 1, 'stroke-width': f[0] === 'pom' ? 5 : 7.5, stroke: '#5a3d35' }, stems);
-      var s = svgEl('path', { 'class': 'stem', d: d, pathLength: 1, 'stroke-width': f[0] === 'pom' ? 1.8 : 3.8, stroke: '#8cc084' }, stems);
+      var o = svgEl('path', { 'class': 'stem', d: d, pathLength: 1, fill: 'none', 'stroke-width': 7.5, stroke: '#5a3d35' }, stems);
+      var s = svgEl('path', { 'class': 'stem', d: d, pathLength: 1, fill: 'none', 'stroke-width': 3.8, stroke: '#8cc084' }, stems);
       o.style.setProperty('--d', (.45 + i * .08) + 's');
       s.style.setProperty('--d', (.45 + i * .08) + 's');
+    });
+
+    EUCALYPTUS.forEach(function (e, i) {
+      var p0 = { x: NECK.x, y: NECK.y - 20 };
+      var tip = { x: e[0], y: e[1] };
+      var c = { x: (p0.x + tip.x) / 2 + e[2], y: (p0.y + tip.y) / 2 + 6 };
+      var delay = .7 + i * .1;
+      var sprig = svgEl('g', {}, leaves);
+      var stem = svgEl('path', { 'class': 'stem', d: 'M' + p0.x + ' ' + p0.y + ' Q' + f1(c.x) + ' ' + f1(c.y) + ' ' + tip.x + ' ' + tip.y, pathLength: 1, fill: 'none', 'stroke-width': 3, stroke: '#6f8f7d' }, sprig);
+      stem.style.setProperty('--d', delay + 's');
+      var n = 0;
+      for (var t = .36; t <= 1.001; t += .09, n++) {
+        var x = (1 - t) * (1 - t) * p0.x + 2 * (1 - t) * t * c.x + t * t * tip.x;
+        var y = (1 - t) * (1 - t) * p0.y + 2 * (1 - t) * t * c.y + t * t * tip.y;
+        var dx = 2 * (1 - t) * (c.x - p0.x) + 2 * t * (tip.x - c.x);
+        var dy = 2 * (1 - t) * (c.y - p0.y) + 2 * t * (tip.y - c.y);
+        var len = Math.sqrt(dx * dx + dy * dy) || 1;
+        var size = 13.5 - (t - .36) * 9 + rand(-.7, .7);
+        var side = (n % 2 ? 1 : -1);
+        var last = t > .97;
+        var lx = x + (last ? dx / len * size * .7 : -dy / len * size * .85 * side);
+        var ly = y + (last ? dy / len * size * .7 : dx / len * size * .85 * side);
+        var leaf = svgEl('g', { transform: 'translate(' + f1(lx) + ' ' + f1(ly) + ')' }, sprig);
+        var lp = svgEl('ellipse', { 'class': 'pop c', rx: f1(size * 1.05), ry: f1(size * .92), transform: 'rotate(' + Math.round(rand(-20, 20)) + ')', fill: n % 2 ? '#b7d0c1' : '#a5c3b2', 'stroke-width': 2.3 }, leaf);
+        lp.style.setProperty('--d', f1(delay + .35 + n * .06) + 's');
+      }
     });
 
     LEAVES.forEach(function (l, i) {
@@ -695,10 +741,9 @@
       pop.style.setProperty('--d', delay + 's');
       bob.style.setProperty('--bt', f1(rand(3.6, 5.4)) + 's');
       bob.style.setProperty('--br', (i % 2 ? '' : '-') + f1(rand(2, 4)) + 'deg');
-      if (kind === 'pom') drawPom(pop, r);
-      else if (kind === 'tulip') drawTulip(pop, r, f[5], f[6]);
-      else if (kind === 'blossom') drawBlossom(pop, r, f[5], f[6]);
-      else drawDaisy(pop, r);
+      if (kind === 'rose') drawRose(pop, r, f[5], f[6]);
+      else if (kind === 'peony') drawPeony(pop, r, f[5], f[6], f[7]);
+      else drawDaisy(pop, r, f[5] === true);
     });
 
     // sparkles and tiny hearts around the bouquet
