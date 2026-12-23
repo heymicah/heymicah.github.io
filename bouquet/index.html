@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fff6e4" />
+  <title>for you ♡</title>
+  <link rel="icon" href="../favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet" />
+
+  <!-- The card's words live in message.js, next to this file. -->
+  <script src="message.js"></script>
+
+  <style>
+    :root {
+      --ink: #5a3d35;
+      --cream: #fff6e4;
+      --paper: #fffbf2;
+      --pink: #ffb3c1;
+      --rose: #ff8fa3;
+      --coral: #ff9a82;
+      --butter: #ffd966;
+      --lilac: #cbb8ff;
+      --leaf: #9fd08f;
+      --kraft: #f0cf9f;
+      --vh: 1vh;
+    }
+    @supports (height: 1dvh) { :root { --vh: 1dvh; } }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+
+    body {
+      min-height: calc(var(--vh) * 100);
+      overflow: hidden;
+      font-family: 'Gaegu', 'Comic Sans MS', cursive;
+      color: var(--ink);
+      background: var(--cream);
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* soft paper grain */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .35;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .2 0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    }
+
+    /* While we check her login, show a little waiting heart instead of the bouquet */
+    .gate {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      font-weight: 700;
+      font-size: 1.5rem;
+      text-align: center;
+    }
+    .gate span { display: inline-block; color: var(--rose); animation: beat 1.2s ease-in-out infinite; }
+    body.locked .gate { display: grid; }
+    body.locked .scene { display: none; }
+
+    .scene {
+      position: relative;
+      z-index: 1;
+      min-height: calc(var(--vh) * 100);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+    }
+
+    .bouquet {
+      position: relative;
+      width: min(88vw, 390px, calc(var(--vh) * 70 * .75));
+      aspect-ratio: 3 / 4;
+      transform-origin: 50% 95%;
+      animation: sway 5s ease-in-out 3.6s infinite;
+    }
+    .bouquet > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    @keyframes sway {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-2deg); }
+    }
+
+    /* things that pop in with a little squash and stretch */
+    .pop {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: pop .7s ease-out var(--d, 0s) both;
+    }
+    .pop.c { transform-origin: 50% 50%; }
+    @keyframes pop {
+      0%   { transform: scale(0, 0); }
+      55%  { transform: scale(1.14, .86); }
+      75%  { transform: scale(.94, 1.08); }
+      90%  { transform: scale(1.02, .98); }
+      100% { transform: scale(1, 1); }
+    }
+
+    .stem {
+      fill: none;
+      stroke-linecap: round;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: grow .8s ease-out var(--d) forwards;
+    }
+    @keyframes grow { to { stroke-dashoffset: 0; } }
+
+    .bob {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: bob var(--bt, 4s) ease-in-out calc(var(--d, 0s) + .8s) infinite;
+    }
+    @keyframes bob {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(var(--br, 3deg)); }
+    }
+
+    .blink {
+      transform-box: fill-box;
+      transform-origin: 50% 50%;
+      animation: blink 4.6s step-end 3s infinite;
+    }
+    @keyframes blink {
+      0%, 100% { transform: scaleY(1); }
+      93% { transform: scaleY(.15); }
+      96% { transform: scaleY(1); }
+    }
+
+    .twinkle {
+      transform-box: fill-box;
+      transform-origin: 50% 50%;
+      animation: pop .6s ease-out var(--d) both, twinkle 1.8s steps(2, jump-none) calc(var(--d) + .6s) infinite;
+    }
+    @keyframes twinkle {
+      0%   { transform: scale(1) rotate(0deg); }
+      100% { transform: scale(.7) rotate(18deg); }
+    }
+
+    /* ---------- little envelope in the bouquet ---------- */
+    .card-slot {
+      position: absolute;
+      left: 54%;
+      top: 60%;
+      width: 33%;
+      aspect-ratio: 100 / 70;
+      transform: rotate(-10deg);
+      animation: tuck .8s ease-out 3.1s both;
+      z-index: 2;
+    }
+    @keyframes tuck {
+      0%   { transform: translate(30%, 80%) rotate(20deg) scale(.4); opacity: 0; }
+      60%  { transform: translate(0, -8%) rotate(-14deg) scale(1.08); opacity: 1; }
+      100% { transform: rotate(-10deg); opacity: 1; }
+    }
+    .mini-card {
+      appearance: none;
+      background: none;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      position: relative;
+      animation: wiggle 3s ease-in-out 4.4s infinite;
+      transition: opacity .3s ease, transform .3s ease;
+      touch-action: manipulation;
+      filter: drop-shadow(3px 4px 0 rgba(90, 61, 53, .18));
+    }
+    .mini-card svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .mini-card:focus-visible { outline: 3px dashed var(--rose); outline-offset: 5px; border-radius: 8px; }
+    @keyframes wiggle {
+      0%, 74%, 100% { transform: rotate(0) translateY(0); }
+      78% { transform: rotate(-6deg) translateY(-6%); }
+      84% { transform: rotate(5deg) translateY(-6%); }
+      90% { transform: rotate(-3deg) translateY(0); }
+      95% { transform: rotate(1deg); }
+    }
+    .mini-card .label {
+      position: absolute;
+      left: 0; right: 0; bottom: 8%;
+      text-align: center;
+      font-family: 'Gaegu', cursive;
+      font-weight: 700;
+      font-size: clamp(14px, 4.4vw, 20px);
+      line-height: 1;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    body.card-taken .mini-card { animation: none; opacity: 0; transform: scale(.6); pointer-events: none; }
+
+    .hint {
+      margin: 14px 0 0;
+      font-weight: 700;
+      font-size: 1.35rem;
+      color: var(--ink);
+      opacity: 0;
+      animation: hintIn .6s ease 4s forwards;
+      user-select: none;
+    }
+    .hint .h { display: inline-block; color: var(--rose); animation: beat 1.4s ease-in-out infinite; }
+    body.card-taken .hint { opacity: 0 !important; animation: none; transition: opacity .3s; }
+    @keyframes hintIn { to { opacity: 1; } }
+    @keyframes beat { 0%, 100% { transform: scale(1) rotate(0); } 20% { transform: scale(1.35) rotate(-8deg); } 40% { transform: scale(1); } }
+
+    /* ---------- opened card ---------- */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: rgba(255, 246, 228, .72);
+      -webkit-backdrop-filter: blur(3px);
+      backdrop-filter: blur(3px);
+      opacity: 0;
+      transition: opacity .35s ease;
+    }
+    .overlay[hidden] { display: none; }
+    .overlay.show { opacity: 1; }
+    .overlay.closing { opacity: 0; transition-duration: .4s; }
+    .overlay > * { grid-area: 1 / 1; }
+
+    .stage {
+      --w: min(80vw, 330px, calc(var(--vh) * 50));
+      position: relative;
+      width: var(--w);
+      height: calc(var(--w) * 224 / 340);
+      perspective: 900px;
+      margin-top: calc(var(--w) * .25);
+      transition: transform .55s ease-in, opacity .45s ease;
+    }
+    .show .stage { animation: popIn .7s ease-out backwards; }
+    @keyframes popIn {
+      0%   { transform: translate(var(--fx, 0), var(--fy, 0)) rotate(-10deg) scale(var(--fs, .3)); }
+      65%  { transform: rotate(2deg) scale(1.05); }
+      100% { transform: none; }
+    }
+    .reading .stage { transform: translateY(45%) rotate(6deg) scale(.85); opacity: 0; pointer-events: none; }
+
+    .stage > * { position: absolute; }
+    .stage svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .stage .back, .stage .pocket { inset: 0; }
+    .stage .back { z-index: 1; }
+    .stage .pocket { z-index: 3; }
+    .stage .paper {
+      left: 8%; right: 8%; top: 7%; height: 84%;
+      z-index: 2;
+      background:
+        repeating-linear-gradient(180deg, transparent 0 15px, rgba(90, 61, 53, .1) 15px 16px),
+        var(--paper);
+      border: 2.5px solid var(--ink);
+      border-radius: 10px 14px 9px 12px / 12px 9px 14px 10px;
+      transition: transform .7s ease-out;
+    }
+    .stage .paper::after {
+      content: '♡';
+      position: absolute;
+      right: 9%;
+      top: 6%;
+      font-size: calc(var(--w) * .1);
+      color: var(--rose);
+      font-weight: 700;
+    }
+    .paper-out .stage .paper { transform: translateY(-52%) rotate(-2deg); }
+
+    .stage .flap {
+      left: 0; right: 0; top: 0;
+      height: 60.7%;
+      z-index: 4;
+      transform-origin: 50% 1.5%;
+      transition: transform .6s ease-in-out, z-index 0s linear .3s;
+    }
+    .stage .flap .heart {
+      position: absolute;
+      left: 50%;
+      top: 92%;
+      width: 20%;
+      height: auto;
+      transform: translate(-50%, -50%);
+      transition: opacity .2s ease, transform .25s ease;
+    }
+    .flap-open .stage .flap { transform: rotateX(180deg); z-index: 0; }
+    .flap-open .stage .flap .heart { opacity: 0; transform: translate(-50%, -50%) scale(1.7); }
+
+    .letter {
+      position: relative;
+      width: min(88vw, 420px);
+      max-height: calc(var(--vh) * 82);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 28px 24px 22px;
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      border-radius: 18px 26px 16px 22px / 24px 16px 26px 18px;
+      box-shadow: 6px 7px 0 rgba(90, 61, 53, .2);
+      color: var(--ink);
+      text-align: left;
+      visibility: hidden;
+      opacity: 0;
+      transform-origin: 50% 0;
+    }
+    .letter::-webkit-scrollbar { display: none; }
+    .reading .letter {
+      visibility: visible;
+      opacity: 1;
+      animation: unfold .8s ease-out both;
+    }
+    .closing .letter { animation: foldAway .4s ease-in both; }
+    @keyframes unfold {
+      0%   { opacity: 0; transform: perspective(900px) translateY(-10%) rotateX(-80deg) scale(.7) rotate(-3deg); }
+      60%  { opacity: 1; transform: perspective(900px) rotateX(8deg) scale(1.03) rotate(1deg); }
+      100% { opacity: 1; transform: perspective(900px) rotateX(0) scale(1) rotate(0); }
+    }
+    @keyframes foldAway {
+      to { opacity: 0; transform: perspective(900px) translateY(-6%) rotateX(-70deg) scale(.8); }
+    }
+
+    .letter .corner {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      width: 66px;
+      height: 66px;
+      pointer-events: none;
+    }
+    .letter .to {
+      font-weight: 700;
+      font-size: 2.1rem;
+      line-height: 1.05;
+      color: var(--rose);
+      margin: 0 70px 14px 0;
+    }
+    /* no "to" line: keep the first lines of the message clear of the corner flower */
+    .letter .to:empty + .body::before {
+      content: '';
+      float: right;
+      width: 56px;
+      height: 34px;
+    }
+    .letter .body p {
+      font-size: 1.4rem;
+      line-height: 1.45;
+      margin: 0 0 .7em;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+    .letter .from {
+      font-weight: 700;
+      font-size: 1.8rem;
+      color: var(--rose);
+      text-align: right;
+      margin: 12px 4px 4px 0;
+    }
+    .letter .close {
+      display: block;
+      margin: 18px auto 0;
+      font-family: 'Gaegu', cursive;
+      font-weight: 700;
+      font-size: 1.35rem;
+      color: var(--ink);
+      background: var(--butter);
+      border: 2.5px solid var(--ink);
+      border-radius: 14px 18px 12px 16px / 16px 12px 18px 14px;
+      padding: .3rem 1.6rem .4rem;
+      cursor: pointer;
+      box-shadow: 3px 4px 0 var(--ink);
+      transition: transform .1s ease, box-shadow .1s ease;
+      touch-action: manipulation;
+    }
+    .letter .close:active { transform: translate(2px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+    .letter .close:focus-visible { outline: 3px dashed var(--rose); outline-offset: 4px; }
+
+    .reading .letter .line {
+      animation: fadeUp .5s ease both;
+      animation-delay: calc(.5s + var(--i, 0) * .14s);
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px) rotate(-1deg); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    .burst {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: var(--s);
+      height: var(--s);
+      pointer-events: none;
+      z-index: 11;
+      transform: translate(-50%, -50%);
+      animation: burst 1.2s ease-out forwards;
+    }
+    .burst svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    @keyframes burst {
+      0%   { transform: translate(-50%, -50%) scale(.2); opacity: 0; }
+      15%  { opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)) scale(1); opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        transition-delay: 0s !important;
+      }
+    }
+  </style>
+</head>
+<body class="locked">
+  <!-- shared hand-drawn wobble filters -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="wob0" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="2" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G" /></filter>
+      <filter id="wob1" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G" /></filter>
+      <filter id="wob2" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="13" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G" /></filter>
+      <symbol id="heart" viewBox="-12 -11 24 22"><path d="M0 9 C-6 4 -11 0 -10 -5 C-9 -9 -3 -10 0 -5 C3 -10 9 -9 10 -5 C11 0 6 4 0 9 Z" /></symbol>
+    </defs>
+  </svg>
+
+  <div class="gate" aria-live="polite">one sec <span>♡</span></div>
+
+  <main class="scene">
+    <div class="bouquet">
+      <svg viewBox="0 0 300 400" role="img" aria-label="A hand-drawn bouquet of peach roses, peonies and daisies">
+        <g class="boil" filter="url(#wob0)" stroke="#5a3d35" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+
+          <!-- little doodles around -->
+          <g id="doodles"></g>
+
+          <!-- paper behind the flowers -->
+          <path class="pop" style="--d:.1s" d="M150 300 L46 150 C58 128 80 138 92 124 C108 108 130 120 150 104 C170 120 192 108 208 124 C220 138 242 128 254 150 Z" fill="#f6dcb6" />
+
+          <g id="stems"></g>
+          <g id="leaves"></g>
+          <g id="flowers"></g>
+
+          <!-- kraft paper in front -->
+          <g class="pop" style="--d:.25s">
+            <path d="M30 204 C86 242 214 242 270 204 L174 386 C160 393 140 393 126 386 Z" fill="#f0cf9f" />
+            <path d="M30 204 C62 226 98 235 134 239 L138 389 C134 390 130 388 126 386 Z" fill="#e5b885" />
+            <path d="M190 262 l4 -4 m6 10 l6 -2 m-14 26 l5 1" stroke-width="2" fill="none" opacity=".55" />
+            <use href="#heart" x="160" y="250" width="12" height="11" fill="#ffb3c1" stroke-width="2.6" />
+          </g>
+
+          <!-- bow -->
+          <g class="pop c" style="--d:2.6s">
+            <path d="M102 322 C132 334 168 334 198 322 L196 336 C166 346 134 346 104 336 Z" fill="#ff8fa3" />
+            <path d="M145 337 C140 352 130 366 118 378 L131 381 C141 368 149 354 152 339" fill="#ffb3c1" />
+            <path d="M155 337 C160 352 170 366 182 378 L169 381 C159 368 151 354 148 339" fill="#ffb3c1" />
+            <path d="M150 331 C130 300 96 308 108 332 C116 346 138 344 150 331 Z" fill="#ffb3c1" />
+            <path d="M150 331 C170 300 204 308 192 332 C184 346 162 344 150 331 Z" fill="#ffb3c1" />
+            <path d="M118 324 C124 320 132 322 138 328 M182 324 C176 320 168 322 162 328" fill="none" stroke-width="2" />
+            <ellipse cx="150" cy="332" rx="9" ry="8" fill="#ff8fa3" />
+          </g>
+        </g>
+      </svg>
+
+      <div class="card-slot">
+        <button class="mini-card" id="mini-card" type="button" aria-label="Open your card">
+          <svg viewBox="0 0 100 70" aria-hidden="true">
+            <g class="boil" filter="url(#wob0)" stroke="#5a3d35" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+              <rect x="3" y="3" width="94" height="64" rx="7" fill="#fffbf2" />
+              <path d="M5 7 L50 38 L95 7" fill="#ffe1e6" />
+              <path d="M7 64 L36 40 M93 64 L64 40" fill="none" stroke-width="2" opacity=".45" />
+              <use href="#heart" x="40" y="29" width="20" height="18" fill="#ff8fa3" stroke-width="2.4" />
+            </g>
+          </svg>
+          <span class="label" id="mini-label"></span>
+        </button>
+      </div>
+    </div>
+
+    <p class="hint" aria-hidden="true">tap the little card <span class="h">♡</span></p>
+  </main>
+
+  <div class="overlay" id="overlay" hidden>
+    <div class="stage" aria-hidden="true">
+      <svg class="back" viewBox="0 0 340 224" preserveAspectRatio="none">
+        <rect x="3" y="3" width="334" height="218" rx="14" fill="#f8c6cf" stroke="#5a3d35" stroke-width="3" vector-effect="non-scaling-stroke" />
+      </svg>
+      <div class="paper"></div>
+      <svg class="pocket" viewBox="0 0 340 224" preserveAspectRatio="none">
+        <path d="M3 5 L170 126 L337 5 L337 207 Q337 221 323 221 L17 221 Q3 221 3 207 Z" fill="#fffbf2" stroke="#5a3d35" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+        <path d="M8 216 L140 118 M332 216 L200 118" fill="none" stroke="#5a3d35" stroke-width="2" stroke-linecap="round" opacity=".35" vector-effect="non-scaling-stroke" />
+      </svg>
+      <div class="flap">
+        <svg viewBox="0 0 340 136" preserveAspectRatio="none">
+          <path d="M3 3 L337 3 L176 130 Q170 135 164 130 Z" fill="#ffe1e6" stroke="#5a3d35" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+        </svg>
+        <svg class="heart" viewBox="-12 -11 24 22"><use href="#heart" x="-12" y="-11" width="24" height="22" fill="#ff8fa3" stroke="#5a3d35" stroke-width="2" /></svg>
+      </div>
+    </div>
+
+    <article class="letter" id="letter" role="dialog" aria-modal="true" aria-labelledby="card-to">
+      <svg class="corner" viewBox="0 0 66 66" aria-hidden="true">
+        <g filter="url(#wob1)" stroke="#5a3d35" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M18 60 C24 48 30 40 38 30" fill="none" />
+          <path d="M26 48 C18 46 12 40 12 34 C20 34 26 40 26 48 Z" fill="#9fd08f" />
+          <g id="corner-flower" transform="translate(40 24)"></g>
+        </g>
+      </svg>
+      <div class="to line" id="card-to"></div>
+      <div class="body" id="card-body"></div>
+      <div class="from line" id="card-from"></div>
+      <button class="close line" id="close-card" type="button">close ♡</button>
+    </article>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* ---------- login check ----------
+       Same check as her page on the main site: she needs to be logged in as yuwei.
+       If she isn't, she goes to the login page and comes back here after. */
+    var REQUIRE_LOGIN = true;
+    var API_BASE = 'https://heymicah-github-io.onrender.com';
+
+    function unlock() { document.body.classList.remove('locked'); }
+    function toLogin() { window.location.replace('/#/login?next=bouquet'); }
+
+    if (!REQUIRE_LOGIN) {
+      unlock();
+    } else {
+      var token = null;
+      try { token = window.localStorage.getItem('jwtToken'); } catch (e) {}
+      if (!token) {
+        toLogin();
+      } else {
+        fetch(API_BASE + '/dashboard', {
+          method: 'GET',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }
+        })
+          .then(function (res) { if (!res.ok) throw new Error('Unauthorized'); return res.json(); })
+          .then(function (data) {
+            if (data && data.username === 'yuwei') unlock();
+            else window.location.replace('/#/dashboard');
+          })
+          .catch(toLogin);
+      }
+    }
+
+    var CARD = window.CARD || {};
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var NS = 'http://www.w3.org/2000/svg';
+
+    function svgEl(tag, attrs, parent) {
+      var e = document.createElementNS(NS, tag);
+      for (var k in attrs) e.setAttribute(k, attrs[k]);
+      if (parent) parent.appendChild(e);
+      return e;
+    }
+    function rand(a, b) { return a + Math.random() * (b - a); }
+    function f1(n) { return n.toFixed(1); }
+
+    /* ---------- card text from message.js ---------- */
+    document.getElementById('mini-label').textContent = CARD.envelope || 'for you';
+    document.getElementById('card-to').textContent = CARD.to || '';
+    document.getElementById('card-from').textContent = CARD.from || '';
+    var body = document.getElementById('card-body');
+    var idx = 1;
+    String(CARD.message || '').split(/\n\s*\n/).forEach(function (text) {
+      text = text.trim();
+      if (!text) return;
+      var p = document.createElement('p');
+      p.className = 'line';
+      p.style.setProperty('--i', idx++);
+      p.textContent = text;
+      body.appendChild(p);
+    });
+    document.getElementById('card-from').style.setProperty('--i', idx++);
+    document.getElementById('close-card').style.setProperty('--i', idx);
+
+    /* ---------- flower drawings ---------- */
+    // a round, slightly lumpy flower with n petals
+    function blossomPath(n, r, inner) {
+      var d = '';
+      var step = Math.PI * 2 / n;
+      var start = -Math.PI / 2 - step / 2;
+      for (var k = 0; k < n; k++) {
+        var a = start + k * step;
+        var rr = r * rand(.92, 1.06);
+        var p0 = [Math.cos(a) * inner, Math.sin(a) * inner];
+        var c1 = [Math.cos(a + step * .08) * rr * 1.25, Math.sin(a + step * .08) * rr * 1.25];
+        var c2 = [Math.cos(a + step * .92) * rr * 1.25, Math.sin(a + step * .92) * rr * 1.25];
+        var p1 = [Math.cos(a + step) * inner, Math.sin(a + step) * inner];
+        if (k === 0) d += 'M' + f1(p0[0]) + ' ' + f1(p0[1]);
+        d += ' C' + f1(c1[0]) + ' ' + f1(c1[1]) + ' ' + f1(c2[0]) + ' ' + f1(c2[1]) + ' ' + f1(p1[0]) + ' ' + f1(p1[1]);
+      }
+      return d + ' Z';
+    }
+
+    function drawDaisy(g, r, face) {
+      var n = face ? 9 : 11;
+      for (var k = 0; k < n; k++) {
+        var a = k * 360 / n + rand(-6, 6);
+        var pg = svgEl('g', { transform: 'rotate(' + f1(a) + ')' }, g);
+        var len = r * rand(.5, .58);
+        svgEl('path', {
+          d: 'M0 ' + f1(-r * .3) + ' C' + f1(-r * .3) + ' ' + f1(-r * .45) + ' ' + f1(-r * .26) + ' ' + f1(-r * .3 - len * 1.5) + ' 0 ' + f1(-r * .3 - len * 1.4) +
+             ' C' + f1(r * .26) + ' ' + f1(-r * .3 - len * 1.5) + ' ' + f1(r * .3) + ' ' + f1(-r * .45) + ' 0 ' + f1(-r * .3) + ' Z',
+          fill: '#fffbf2'
+        }, pg);
+      }
+      svgEl('circle', { r: f1(r * (face ? .44 : .36)), fill: '#ffd966' }, g);
+      if (!face) {
+        for (var q = 0; q < 4; q++) svgEl('circle', { cx: f1(rand(-r * .16, r * .16)), cy: f1(rand(-r * .16, r * .16)), r: 1.4, fill: '#5a3d35', stroke: 'none', opacity: .5 }, g);
+        return;
+      }
+      // sleepy little face
+      var eyes = svgEl('g', { 'class': 'blink', stroke: 'none', fill: '#5a3d35' }, g);
+      svgEl('ellipse', { cx: f1(-r * .17), cy: f1(-r * .04), rx: 2.6, ry: 3.4 }, eyes);
+      svgEl('ellipse', { cx: f1(r * .17), cy: f1(-r * .04), rx: 2.6, ry: 3.4 }, eyes);
+      svgEl('path', { d: 'M' + f1(-r * .08) + ' ' + f1(r * .12) + ' Q0 ' + f1(r * .22) + ' ' + f1(r * .08) + ' ' + f1(r * .12), fill: 'none', 'stroke-width': 2.4 }, g);
+      svgEl('ellipse', { cx: f1(-r * .3), cy: f1(r * .12), rx: 4.5, ry: 2.8, fill: '#ff8fa3', stroke: 'none', opacity: .75 }, g);
+      svgEl('ellipse', { cx: f1(r * .3), cy: f1(r * .12), rx: 4.5, ry: 2.8, fill: '#ff8fa3', stroke: 'none', opacity: .75 }, g);
+    }
+
+
+    function drawBlossom(g, r, fill, center) {
+      svgEl('path', { d: blossomPath(5, r, r * .32), fill: fill }, g);
+      svgEl('circle', { r: f1(r * .24), fill: center }, g);
+      for (var k = 0; k < 5; k++) {
+        var a = (k * 72 - 90) * Math.PI / 180;
+        svgEl('path', { d: 'M' + f1(Math.cos(a) * r * .3) + ' ' + f1(Math.sin(a) * r * .3) + ' L' + f1(Math.cos(a) * r * .5) + ' ' + f1(Math.sin(a) * r * .5), 'stroke-width': 2, opacity: .5 }, g);
+      }
+    }
+
+    // peach rose: a soft lumpy bloom with a swirl in the middle
+    function drawRose(g, r, fill, inner) {
+      svgEl('path', { d: blossomPath(5, r * .82, r * .68), fill: fill }, g);
+      svgEl('path', { d: blossomPath(4, r * .56, r * .44), fill: inner }, g);
+      var pts = [];
+      for (var t = 0; t <= Math.PI * 3.4; t += .3) {
+        var rr = r * .05 + r * .4 * (t / (Math.PI * 3.4));
+        pts.push(f1(Math.cos(t) * rr) + ' ' + f1(Math.sin(t) * rr));
+      }
+      svgEl('path', { d: 'M' + pts.join(' L'), fill: 'none', 'stroke-width': 2.4 }, g);
+      svgEl('path', { d: 'M' + f1(-r * .78) + ' ' + f1(r * .05) + ' Q' + f1(-r * .62) + ' ' + f1(r * .62) + ' ' + f1(-r * .05) + ' ' + f1(r * .74) +
+        ' M' + f1(r * .78) + ' ' + f1(r * .05) + ' Q' + f1(r * .62) + ' ' + f1(r * .62) + ' ' + f1(r * .05) + ' ' + f1(r * .74), fill: 'none', 'stroke-width': 2.2, opacity: .7 }, g);
+    }
+
+    // peony: big ruffled layers
+    function drawPeony(g, r, outer, mid, core) {
+      svgEl('path', { d: blossomPath(9, r * .86, r * .72), fill: outer }, g);
+      svgEl('path', { d: blossomPath(7, r * .62, r * .48), fill: mid }, g);
+      svgEl('path', { d: blossomPath(5, r * .36, r * .26), fill: core }, g);
+      for (var k = 0; k < 3; k++) {
+        var a = (k * 120 + rand(-15, 15)) * Math.PI / 180;
+        svgEl('path', { d: 'M' + f1(Math.cos(a) * r * .1) + ' ' + f1(Math.sin(a) * r * .1) + ' q' + f1(Math.cos(a + .9) * r * .12) + ' ' + f1(Math.sin(a + .9) * r * .12) + ' ' + f1(Math.cos(a) * r * .2) + ' ' + f1(Math.sin(a) * r * .2), fill: 'none', 'stroke-width': 2, opacity: .7 }, g);
+      }
+    }
+
+
+    /* ---------- the bouquet ---------- */
+    var NECK = { x: 150, y: 300 };
+    var stems = document.getElementById('stems');
+    var leaves = document.getElementById('leaves');
+    var flowers = document.getElementById('flowers');
+
+    // [kind, x, y, size, tilt, colours... ]  (the big daisy in the middle gets the face)
+    var FLOWERS = [
+      ['rose',      72, 92, 21, -12, '#ffc49c', '#ffdcbf'],
+      ['peony',    232, 70, 21, 10, '#ffcfd8', '#ffe1e7', '#ffb3c1'],
+      ['daisy',    122, 78, 20, -10],
+      ['daisy',    186, 70, 18, 12],
+      ['rose',     152, 100, 24, 4, '#ffb48a', '#ffd3b3'],
+      ['peony',     48, 160, 24, -14, '#ffc1cc', '#ffd8df', '#ff9fb2'],
+      ['daisy',    256, 156, 18, 14],
+      ['peony',     92, 132, 36, -6, '#ffb3c1', '#ffc9d3', '#ff9fb2'],
+      ['rose',     210, 128, 31, 10, '#ffc49c', '#ffdcbf'],
+      ['daisy',     46, 214, 16, -18],
+      ['rose',     256, 210, 19, 16, '#ffb48a', '#ffd3b3'],
+      ['peony',    218, 200, 27, 8, '#ffcfd8', '#ffe1e7', '#ffb3c1'],
+      ['rose',      84, 202, 26, -10, '#ffb48a', '#ffd3b3'],
+      ['daisy',    122, 214, 18, -8],
+      ['rose',     180, 216, 20, 6, '#ffc49c', '#ffdcbf'],
+      ['daisy',    150, 160, 42, 0, true]
+    ];
+
+    // [x, y, angle, length]
+    var LEAVES = [
+      [70, 226, -34, 44], [230, 226, 34, 44]
+    ];
+
+    // flat-leaf (silver dollar) eucalyptus sprigs: [tip x, tip y, bend]
+    var EUCALYPTUS = [
+      [34, 168, -30], [266, 160, 30],
+      [44, 88, -24], [258, 80, 24],
+      [152, 26, 14]
+    ];
+
+    FLOWERS.forEach(function (f, i) {
+      var x = f[1], y = f[2];
+      var d = 'M' + (NECK.x + (x - NECK.x) * .05) + ' ' + NECK.y + ' Q' + f1((NECK.x + x) / 2 + (x - NECK.x) * .15) + ' ' + f1((NECK.y + y) / 2 + 8) + ' ' + x + ' ' + (y + f[3] * .4);
+      var o = svgEl('path', { 'class': 'stem', d: d, pathLength: 1, fill: 'none', 'stroke-width': 7.5, stroke: '#5a3d35' }, stems);
+      var s = svgEl('path', { 'class': 'stem', d: d, pathLength: 1, fill: 'none', 'stroke-width': 3.8, stroke: '#8cc084' }, stems);
+      o.style.setProperty('--d', (.45 + i * .05) + 's');
+      s.style.setProperty('--d', (.45 + i * .05) + 's');
+    });
+
+    EUCALYPTUS.forEach(function (e, i) {
+      var p0 = { x: NECK.x, y: NECK.y - 20 };
+      var tip = { x: e[0], y: e[1] };
+      var c = { x: (p0.x + tip.x) / 2 + e[2], y: (p0.y + tip.y) / 2 + 6 };
+      var delay = .7 + i * .1;
+      var sprig = svgEl('g', {}, leaves);
+      var stem = svgEl('path', { 'class': 'stem', d: 'M' + p0.x + ' ' + p0.y + ' Q' + f1(c.x) + ' ' + f1(c.y) + ' ' + tip.x + ' ' + tip.y, pathLength: 1, fill: 'none', 'stroke-width': 3, stroke: '#6f8f7d' }, sprig);
+      stem.style.setProperty('--d', delay + 's');
+      var n = 0;
+      for (var t = .36; t <= 1.001; t += .09, n++) {
+        var x = (1 - t) * (1 - t) * p0.x + 2 * (1 - t) * t * c.x + t * t * tip.x;
+        var y = (1 - t) * (1 - t) * p0.y + 2 * (1 - t) * t * c.y + t * t * tip.y;
+        var dx = 2 * (1 - t) * (c.x - p0.x) + 2 * t * (tip.x - c.x);
+        var dy = 2 * (1 - t) * (c.y - p0.y) + 2 * t * (tip.y - c.y);
+        var len = Math.sqrt(dx * dx + dy * dy) || 1;
+        var size = 13.5 - (t - .36) * 9 + rand(-.7, .7);
+        var side = (n % 2 ? 1 : -1);
+        var last = t > .97;
+        var lx = x + (last ? dx / len * size * .7 : -dy / len * size * .85 * side);
+        var ly = y + (last ? dy / len * size * .7 : dx / len * size * .85 * side);
+        var leaf = svgEl('g', { transform: 'translate(' + f1(lx) + ' ' + f1(ly) + ')' }, sprig);
+        var lp = svgEl('ellipse', { 'class': 'pop c', rx: f1(size * 1.05), ry: f1(size * .92), transform: 'rotate(' + Math.round(rand(-20, 20)) + ')', fill: n % 2 ? '#b7d0c1' : '#a5c3b2', 'stroke-width': 2.3 }, leaf);
+        lp.style.setProperty('--d', f1(delay + .35 + n * .06) + 's');
+      }
+    });
+
+    LEAVES.forEach(function (l, i) {
+      var len = l[3];
+      var g = svgEl('g', { transform: 'translate(' + l[0] + ' ' + l[1] + ') rotate(' + l[2] + ')' }, leaves);
+      var inner = svgEl('g', { 'class': 'pop' }, g);
+      inner.style.setProperty('--d', (.95 + i * .08) + 's');
+      var w = len * .42;
+      svgEl('path', { d: 'M0 0 C' + f1(w) + ' ' + f1(-len * .2) + ' ' + f1(w * .9) + ' ' + f1(-len * .75) + ' 0 ' + (-len) + ' C' + f1(-w * .9) + ' ' + f1(-len * .75) + ' ' + f1(-w) + ' ' + f1(-len * .2) + ' 0 0 Z', fill: i % 2 ? '#a8d898' : '#9fd08f' }, inner);
+      svgEl('path', { d: 'M0 -4 Q' + f1(len * .06) + ' ' + f1(-len * .45) + ' 0 ' + f1(-len * .78), fill: 'none', 'stroke-width': 2 }, inner);
+    });
+
+    FLOWERS.forEach(function (f, i) {
+      var kind = f[0], x = f[1], y = f[2], r = f[3];
+      var place = svgEl('g', { transform: 'translate(' + x + ' ' + y + ') rotate(' + f[4] + ')' }, flowers);
+      var bob = svgEl('g', { 'class': 'bob' }, place);
+      var pop = svgEl('g', { 'class': 'pop c' }, bob);
+      var delay = 1.3 + i * .1;
+      bob.style.setProperty('--d', delay + 's');
+      pop.style.setProperty('--d', delay + 's');
+      bob.style.setProperty('--bt', f1(rand(3.6, 5.4)) + 's');
+      bob.style.setProperty('--br', (i % 2 ? '' : '-') + f1(rand(2, 4)) + 'deg');
+      if (kind === 'rose') drawRose(pop, r, f[5], f[6]);
+      else if (kind === 'peony') drawPeony(pop, r, f[5], f[6], f[7]);
+      else drawDaisy(pop, r, f[5] === true);
+    });
+
+    // sparkles and tiny hearts around the bouquet
+    var doodles = document.getElementById('doodles');
+    [[34, 104, 'star'], [284, 116, 'star'], [26, 250, 'heart'], [276, 258, 'star'], [62, 54, 'heart'], [276, 40, 'star']].forEach(function (s, i) {
+      var g = svgEl('g', { transform: 'translate(' + s[0] + ' ' + s[1] + ')' }, doodles);
+      var t = svgEl('g', { 'class': 'twinkle' }, g);
+      t.style.setProperty('--d', (2.8 + i * .15) + 's');
+      if (s[2] === 'star') {
+        svgEl('path', { d: 'M0 -10 C1 -3 3 -1 10 0 C3 1 1 3 0 10 C-1 3 -3 1 -10 0 C-3 -1 -1 -3 0 -10 Z', fill: '#ffd966', 'stroke-width': 2.4 }, t);
+      } else {
+        svgEl('use', { href: '#heart', x: -8, y: -7, width: 16, height: 15, fill: '#ffb3c1', 'stroke-width': 2.6 }, t);
+      }
+    });
+
+    // little flower on the letter's corner
+    drawBlossom(document.getElementById('corner-flower'), 18, '#ffb3c1', '#ffd966');
+
+    /* ---------- hand-drawn "boil": the lines wiggle a few times a second ---------- */
+    if (!reduceMotion) {
+      var boils = document.querySelectorAll('.boil');
+      var frame = 0;
+      setInterval(function () {
+        frame = (frame + 1) % 3;
+        for (var b = 0; b < boils.length; b++) boils[b].setAttribute('filter', 'url(#wob' + frame + ')');
+      }, 160);
+    }
+
+    /* ---------- opening and closing the card ---------- */
+    var mini = document.getElementById('mini-card');
+    var overlay = document.getElementById('overlay');
+    var stage = overlay.querySelector('.stage');
+    var letter = document.getElementById('letter');
+    var closeBtn = document.getElementById('close-card');
+    var busy = false, open = false;
+
+    function later(ms, fn) { setTimeout(fn, reduceMotion ? 0 : ms); }
+
+    function heartBurst() {
+      if (reduceMotion) return;
+      var colors = ['#ff8fa3', '#ffb3c1', '#ffd966', '#cbb8ff', '#ff9a82'];
+      for (var i = 0; i < 14; i++) {
+        var h = document.createElement('span');
+        var a = (i / 14) * Math.PI * 2 + rand(-.25, .25);
+        var d = rand(120, 220);
+        h.className = 'burst';
+        h.innerHTML = '<svg viewBox="-12 -11 24 22"><use href="#heart" x="-12" y="-11" width="24" height="22" fill="' + colors[i % colors.length] + '" stroke="#5a3d35" stroke-width="2.2" /></svg>';
+        h.style.setProperty('--x', Math.round(Math.cos(a) * d) + 'px');
+        h.style.setProperty('--y', Math.round(Math.sin(a) * d) + 'px');
+        h.style.setProperty('--r', Math.round(rand(-60, 60)) + 'deg');
+        h.style.setProperty('--s', Math.round(rand(18, 30)) + 'px');
+        document.body.appendChild(h);
+        (function (el) { setTimeout(function () { el.remove(); }, 1300); })(h);
+      }
+    }
+
+    function openCard() {
+      if (busy || open) return;
+      busy = true;
+      open = true;
+      var m = mini.getBoundingClientRect();
+      overlay.hidden = false;
+      var s = stage.getBoundingClientRect();
+      stage.style.setProperty('--fx', Math.round((m.left + m.width / 2) - (s.left + s.width / 2)) + 'px');
+      stage.style.setProperty('--fy', Math.round((m.top + m.height / 2) - (s.top + s.height / 2)) + 'px');
+      stage.style.setProperty('--fs', (m.width / s.width).toFixed(3));
+      letter.scrollTop = 0;
+      requestAnimationFrame(function () {
+        overlay.classList.add('show');
+        document.body.classList.add('card-taken');
+      });
+      later(750, function () { overlay.classList.add('flap-open'); });
+      later(1350, function () { overlay.classList.add('paper-out'); });
+      later(2100, function () {
+        overlay.classList.add('reading');
+        heartBurst();
+        try { closeBtn.focus({ preventScroll: true }); } catch (e) { closeBtn.focus(); }
+        busy = false;
+      });
+    }
+
+    function closeCard() {
+      if (busy || !open) return;
+      busy = true;
+      overlay.classList.add('closing');
+      later(430, function () {
+        overlay.className = 'overlay';
+        overlay.hidden = true;
+        document.body.classList.remove('card-taken');
+        open = false;
+        busy = false;
+        try { mini.focus({ preventScroll: true }); } catch (e) {}
+      });
+    }
+
+    mini.addEventListener('click', openCard);
+    closeBtn.addEventListener('click', closeCard);
+    overlay.addEventListener('click', function (e) { if (!letter.contains(e.target)) closeCard(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCard(); });
+  })();
+  </script>
+</body>
+</html>
