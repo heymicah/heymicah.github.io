@@ -59,7 +59,13 @@ export default function Login() {
 
       // 4) Check if this logged-in user is the “specific” user (e.g. "micah")
       if (userInfo.username === 'yuwei') {
-       window.location.href = "#/yuwei-dashboard"; // route only for "yuwei"
+        // Came from the bouquet page? Send her back there after logging in.
+        const next = new URLSearchParams(window.location.hash.split('?')[1] || '').get('next');
+        if (next === 'bouquet') {
+          window.location.href = '/bouquet/';
+        } else {
+          window.location.href = "#/yuwei-dashboard"; // route only for "yuwei"
+        }
       } else {
         // Otherwise, send them to a general dashboard or show an “unauthorized” message
         window.location.href = "#/dashboard";
