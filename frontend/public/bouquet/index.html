@@ -77,7 +77,7 @@
 
     .bouquet {
       position: relative;
-      width: min(82vw, 360px, calc(var(--vh) * 68 * .75));
+      width: min(88vw, 390px, calc(var(--vh) * 70 * .75));
       aspect-ratio: 3 / 4;
       transform-origin: 50% 95%;
       animation: sway 5s ease-in-out 3.6s infinite;
@@ -441,8 +441,8 @@
 
           <!-- kraft paper in front -->
           <g class="pop" style="--d:.25s">
-            <path d="M42 206 C90 238 210 238 258 206 L174 386 C160 393 140 393 126 386 Z" fill="#f0cf9f" />
-            <path d="M42 206 C70 224 100 232 134 236 L138 389 C134 390 130 388 126 386 Z" fill="#e5b885" />
+            <path d="M30 204 C86 242 214 242 270 204 L174 386 C160 393 140 393 126 386 Z" fill="#f0cf9f" />
+            <path d="M30 204 C62 226 98 235 134 239 L138 389 C134 390 130 388 126 386 Z" fill="#e5b885" />
             <path d="M190 262 l4 -4 m6 10 l6 -2 m-14 26 l5 1" stroke-width="2" fill="none" opacity=".55" />
             <use href="#heart" x="160" y="250" width="12" height="11" fill="#ffb3c1" stroke-width="2.6" />
           </g>
@@ -665,12 +665,21 @@
 
     // [kind, x, y, size, tilt, colours... ]  (the big daisy in the middle gets the face)
     var FLOWERS = [
-      ['daisy',    122, 80, 20, -10],
-      ['daisy',    186, 72, 18, 12],
+      ['rose',      72, 92, 21, -12, '#ffc49c', '#ffdcbf'],
+      ['peony',    232, 70, 21, 10, '#ffcfd8', '#ffe1e7', '#ffb3c1'],
+      ['daisy',    122, 78, 20, -10],
+      ['daisy',    186, 70, 18, 12],
+      ['rose',     152, 100, 24, 4, '#ffb48a', '#ffd3b3'],
+      ['peony',     48, 160, 24, -14, '#ffc1cc', '#ffd8df', '#ff9fb2'],
+      ['daisy',    256, 156, 18, 14],
       ['peony',     92, 132, 36, -6, '#ffb3c1', '#ffc9d3', '#ff9fb2'],
       ['rose',     210, 128, 31, 10, '#ffc49c', '#ffdcbf'],
+      ['daisy',     46, 214, 16, -18],
+      ['rose',     256, 210, 19, 16, '#ffb48a', '#ffd3b3'],
       ['peony',    218, 200, 27, 8, '#ffcfd8', '#ffe1e7', '#ffb3c1'],
       ['rose',      84, 202, 26, -10, '#ffb48a', '#ffd3b3'],
+      ['daisy',    122, 214, 18, -8],
+      ['rose',     180, 216, 20, 6, '#ffc49c', '#ffdcbf'],
       ['daisy',    150, 160, 42, 0, true]
     ];
 
@@ -691,8 +700,8 @@
       var d = 'M' + (NECK.x + (x - NECK.x) * .05) + ' ' + NECK.y + ' Q' + f1((NECK.x + x) / 2 + (x - NECK.x) * .15) + ' ' + f1((NECK.y + y) / 2 + 8) + ' ' + x + ' ' + (y + f[3] * .4);
       var o = svgEl('path', { 'class': 'stem', d: d, pathLength: 1, fill: 'none', 'stroke-width': 7.5, stroke: '#5a3d35' }, stems);
       var s = svgEl('path', { 'class': 'stem', d: d, pathLength: 1, fill: 'none', 'stroke-width': 3.8, stroke: '#8cc084' }, stems);
-      o.style.setProperty('--d', (.45 + i * .08) + 's');
-      s.style.setProperty('--d', (.45 + i * .08) + 's');
+      o.style.setProperty('--d', (.45 + i * .05) + 's');
+      s.style.setProperty('--d', (.45 + i * .05) + 's');
     });
 
     EUCALYPTUS.forEach(function (e, i) {
@@ -736,7 +745,7 @@
       var place = svgEl('g', { transform: 'translate(' + x + ' ' + y + ') rotate(' + f[4] + ')' }, flowers);
       var bob = svgEl('g', { 'class': 'bob' }, place);
       var pop = svgEl('g', { 'class': 'pop c' }, bob);
-      var delay = 1.3 + i * .18;
+      var delay = 1.3 + i * .1;
       bob.style.setProperty('--d', delay + 's');
       pop.style.setProperty('--d', delay + 's');
       bob.style.setProperty('--bt', f1(rand(3.6, 5.4)) + 's');
@@ -748,7 +757,7 @@
 
     // sparkles and tiny hearts around the bouquet
     var doodles = document.getElementById('doodles');
-    [[34, 104, 'star'], [266, 98, 'star'], [26, 250, 'heart'], [276, 258, 'star'], [62, 54, 'heart'], [244, 44, 'star']].forEach(function (s, i) {
+    [[34, 104, 'star'], [284, 116, 'star'], [26, 250, 'heart'], [276, 258, 'star'], [62, 54, 'heart'], [276, 40, 'star']].forEach(function (s, i) {
       var g = svgEl('g', { transform: 'translate(' + s[0] + ' ' + s[1] + ')' }, doodles);
       var t = svgEl('g', { 'class': 'twinkle' }, g);
       t.style.setProperty('--d', (2.8 + i * .15) + 's');
